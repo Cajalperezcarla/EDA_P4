@@ -163,9 +163,9 @@ struct coleccion{
  igual a c
  */
 template<typename T> 
-void anyadirRec(Nodo*& p,const  T &i, bool &nuevo) {
+void anyadirRec(Nodo<T>*& p,const  T &i, bool &nuevo) {
     if (p == nullptr) {
-        p = new typename coleccion <T>:: Nodo;
+        p = new Nodo<T>;
         p->dato = i;
         p->izq = nullptr;
         p->der = nullptr;
@@ -180,10 +180,10 @@ void anyadirRec(Nodo*& p,const  T &i, bool &nuevo) {
 }
 
 template <typename T>
-void borrarMax(Nodo*& p, T& maxDato){
+void borrarMax(Nodo<T>*& p, T& maxDato){
     if(p->der == nullptr){
         maxDato = p->dato;
-        typename Nodo* aux = p;
+        Nodo<T>* aux = p;
         p = p->izq;
         delete aux;
     }else{
@@ -192,15 +192,15 @@ void borrarMax(Nodo*& p, T& maxDato){
 }
 
 template<typename T>
-void eliminarNodo(Nodo*& p, int& total){
+void eliminarNodo(Nodo<T>*& p, int& total){
     if(p->izq == nullptr){
-        typename Nodo* aux = p;
+        Nodo<T>* aux = p;
         p = p->der;
-        detele aux;
-    }else if(){
-        typename Nodo* aux = p;
+        delete aux;
+    }else if(p->der == nullptr){
+        Nodo<T>* aux = p;
         p = p->izq;
-        detele aux;
+        delete aux;
     }else{
         borrarMax(p->izq,p->dato);
 
@@ -209,11 +209,11 @@ void eliminarNodo(Nodo*& p, int& total){
 }
 
 template<typename T>
-void borrarRec(Nodo*& p, const string& ident, int& total){
+void borrarRec(Nodo<T>*& p, const string& ident, int& total){
     if(p != nullptr){
         if(ident < identificador(p->dato)){
             borrarRec(p->izq, ident, total);
-        }else if(){
+        }else if(ident > identificador(p->dato)){
             borrarRec(p->der,ident, total);
         }else{
             eliminarNodo(p,total);
@@ -222,7 +222,7 @@ void borrarRec(Nodo*& p, const string& ident, int& total){
 }
 
 template <typename T>
-void obsoletosRec(Nodo*& p, const Fecha& f, const string& separador, string& resultado, bool& primerElemento){
+void obsoletosRec(Nodo<T>*& p, const Fecha& f, const string& separador, string& resultado, bool& primerElemento){
     if(p!=nullptr){ //post orden -> de izq a dcha y a la raiz
         obsoletosRec(p->izq, f, separador, resultado, primerElemento);
         obsoletosRec(p->der, f, separador, resultado, primerElemento);
@@ -238,7 +238,7 @@ void obsoletosRec(Nodo*& p, const Fecha& f, const string& separador, string& res
 }
 
 template <typename T> 
-void purgarRec(Nodo*& p, const Fecha& f, int& total){
+void purgarRec(Nodo<T>*& p, const Fecha& f, int& total){
     if(p != nullptr){
         purgarRec(p->izq, f, total);
         purgarRec(p->der, f, total);
@@ -250,7 +250,7 @@ void purgarRec(Nodo*& p, const Fecha& f, int& total){
 }
 
 template <typename T>
-void existeTemaRec(Nodo*& p, const string& t){
+bool existeTemaRec(Nodo<T>*& p, const string& t){
     if(p == nullptr){
         return false;
     } else if (tema(p->dato) == t){
@@ -261,7 +261,7 @@ void existeTemaRec(Nodo*& p, const string& t){
 }
 
 template <typename T>
-void delTemaRec(Nodo*& p, const string& t, const string& separador, string& resultado, bool& primerElemento){
+void delTemaRec(Nodo<T>*& p, const string& t, const string& separador, string& resultado, bool& primerElemento){
     if(p != nullptr){ //preorden
         if(tema(p->dato) == t){
             if(!primerElemento){
@@ -270,13 +270,13 @@ void delTemaRec(Nodo*& p, const string& t, const string& separador, string& resu
             resultado += identificador(p->dato);
             primerElemento = false;
         }
+        delTemaRec(p->izq, t, separador, resultado, primerElemento);
+        delTemaRec(p->der, t, separador, resultado, primerElemento);
     }
-    delTemaRec(p->izq, t, separador, resultado, primerElemento);
-    delTemaRec(p->der, t, separador, resultado, primerElemento);
 }
 
 template <typename T>
-void zanjarTemaRec(Nodo*& p, const string& t, int& total){
+void zanjarTemaRec(Nodo<T>*& p, const string& t, int& total){
     if(p != nullptr){
         zanjarTemaRec(p->izq, t, total);
         zanjarTemaRec(p->der, t, total);
@@ -287,7 +287,7 @@ void zanjarTemaRec(Nodo*& p, const string& t, int& total){
 }
 
 template <typename T>
-void liberarRec(Nodo*& p){
+void liberarRec(Nodo<T>*& p){
     if( p != nullptr){
         liberarRec(p->izq);
         liberarRec(p->der);
@@ -315,7 +315,7 @@ template<typename T>
 void anyadir(coleccion<T>& c, const T& i) {
     
     bool nuevo = false;
-    anyadirRec(c.raiz, i nuevo);
+    anyadirRec(c.raiz, i, nuevo);
     if (nuevo){
         c.total++;
     }
@@ -327,7 +327,7 @@ void anyadir(coleccion<T>& c, const T& i) {
  */
 template<typename T> //MODIFICADA
 void actualizar(coleccion<T>& c, const T& i) {
-    Nodo* actual = c.raiz;
+    Nodo<T>* actual = c.raiz;
     bool encontrado = false;
     while(actual!=nullptr && !encontrado) {
         if(identificador(i) == identificador(actual->dato)) {
@@ -356,7 +356,7 @@ Devuelve verdad si y sólo si en c hay algún ítem con identificador igual a id
 */
 template<typename T> //MODIFICADA
 bool esta(string ident, coleccion<T>& c) {
-    typename coleccion <T>::Nodo* actual = c.raiz;
+    Nodo<T>* actual = c.raiz;
     while(actual!=nullptr) {
         if(ident == identificador(actual->dato)) {
              return true;
@@ -375,7 +375,7 @@ Si en c hay algún ítem con identificador igual a ident, devuelve dicho ítem.
  */
 template<typename T> 
 bool obtenerITF(string ident, coleccion<T>& c, T& i) {
-    typename coleccion <T>::Nodo* actual = c.raiz;
+    Nodo<T>* actual = c.raiz;
     while(actual!=nullptr && identificador(actual->dato)!=ident) {
         if(ident < identificador(actual->dato)) {
              actual = actual->izq;
@@ -466,7 +466,7 @@ Inicializa el iterador para recorrer los ítems de la colección c, de forma que
 template<typename T> 
 void iniciarIterador(coleccion<T>& c) {
     liberar(c.iterador);
-    typename coleccion <T>::Nodo* aux = c.raiz;
+    Nodo<T>* aux = c.raiz;
     while(aux != nullptr){
         apilar(c.iterador, aux);
         aux = aux->izq;
@@ -490,11 +490,11 @@ template<typename T>
 bool siguiente(coleccion<T>& c, T& i) {
     bool exito = false;
     if (existeSiguiente(c)) {
-        typename coleccion <T>::Nodo* aux = nullptr;
+        Nodo<T>* aux = nullptr;
         bool error;
         cima(c.iterador, aux, error);
         if(!error){
-            i = c.iterador->dato;
+            i = aux->dato;
             exito = true;
         }
     } 
@@ -511,7 +511,7 @@ template<typename T>
 bool avanza(coleccion<T>& c) {
     bool exito = false;
     if (existeSiguiente(c)) {
-        typename coleccion <T>::Nodo* aux = nullptr;
+        Nodo<T>* aux = nullptr;
         bool error;
         cima(c.iterador, aux, error);
         desapilar(c.iterador);
