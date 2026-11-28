@@ -119,6 +119,7 @@ template <typename T> void iniciarIterador(coleccion<T>& c);
  template <typename T> void liberar(coleccion<T>& c);
 
 
+
  //DECLARACION DEL TAD GENERICO coleccion
  
 template<typename T>
@@ -144,25 +145,17 @@ struct coleccion{
     // Función auxiliar para liberar la memoria
     friend void liberar<T>(coleccion<T>& c);
     private: //declaracion de la representacion interna del tipo 
-        struct Nodo{ //clase anidada
+        struct Nodo<T>{ //clase anidada
             T dato;
             Nodo* izq;
             Nodo* der;
         };
         Nodo* raiz; // raíz del árbol
         int total; // total de elementos     
-        Pila<Nodo*> iterador; // para poder usar el iterador 
+        Pila<Nodo<T>*> iterador; // para poder usar el iterador 
 };
- 
-// IMPLEMENTACION DE LAS OPERACIONES DEL TAD GENERICO coleccion
 
-/* Crea una colección de ITF vacía, sin ítems.
-*/
-template<typename T> //MODIFICADA
-void crear(coleccion<T>& c) {
-    c.raiz = nullptr;
-    c.total = 0; //todo vacío
-}
+//FUNCIONES RECURSIVAS AUXILIARES DEL ABB
 
 /*Si en c no hay ningún ítem con identificador igual al de i, devuelve una colección igual a la
  resultante de añadir el ítem i a la colección c. En caso contrario, devuelve una colección
@@ -183,36 +176,110 @@ void anyadirRec(coleccion<T>::Nodo*& p,const  T &i, bool &nuevo) {
     } else {
         nuevo=false;
     }
+}
+
+template <typename T>
+void borrarMax(coleccion<T>::Nodo*& p, T& maxDato){
+    if(p->der == nullptr){
+        maxDato = p->dato;
+        typename coleccion<T>::Nodo* aux = p;
+        p = p->izq;
+        delete aux;
+    }else{
+        borrarMax(p->der, maxDato);
+    }
+}
+
+template<typename T>
+void eliminarNodo(coleccion<T>::Nodo*& p, int& total){
+    if(p->izq == nullptr){
+        typename coleccion<T>::Nodo* aux = p;
+        p = p->der;
+        detele aux;
+    }else if(){
+        typename coleccion<T>::Nodo* aux = p;
+        p = p->izq;
+        detele aux;
+    }else{
+        borrarMax(p->izq,p->dato);
+
+    }
+    total--;
+}
+
+template<typename T>
+void borrarRec(coleccion<T>::Nodo*& p, const string& ident, int& total){
+    if(p != nullptr){
+        if(ident < identificador(p->dato)){
+            borrarRec(p->izq, ident, total);
+        }else if(){
+            borrarRec(p->der,ident, total);
+        }else{
+            eliminarNodo(p,total);
+        }
+    }
+}
+
+template <typename T>
+void obsoletosRec(coleccion<T>::Nodo*& p, const Fecha& f, const string& separador, string& resultado, bool& primerElemento){
+    if(p!=nullptr){ //post orden -> de izq a dcha y a la raiz
+        obsoletosRec(p->izq, f, separador, resultado, primerElemento);
+        obsoletosRec(p->der, f, separador, resultado, primerElemento);
+        if(anterior(fecha(p->dato),f)){//si la fecha del dato es anterior a la fecha
+            if(!primerElemento){
+                resultado += separador;
+            }
+            resultado += identificador(p->dato);
+            primerElemento = false;
+        }
+
+    }
+}
+
+template <typename T> 
+void purgarRec(coleccion<T>::Nodo*& p, const Fecha& f, int& total){
+    if(p != nullptr){
+        purgarRec(p->izq, f, total);
+        purgarRec(p->der, f, total);
+        if(anterior(fecha(p->dato), f)){
+            eliminarNodo(p,total);
+        }
+
+    }
+}
+
+template <typename T>
+void existeTemaRec(coleccion<T>::Nodo*& p, const string& t){
+    if(p == nullptr){
+        return false;
+    } else if (tema(p->dato) == t){
+        return true;
+    } else {
+        return(existeTemaRec(p->izq, t) || existeTemaRec(p->der, t));
+    }
+}
 
 
+ 
+// IMPLEMENTACION DE LAS OPERACIONES DEL TAD GENERICO coleccion
 
-
-
-
-
-
+/* 
+ *Crea una colección de ITF vacía, sin ítems.
+ */
+template<typename T> //MODIFICADA
+void crear(coleccion<T>& c) {
+    c.raiz = nullptr;
+    c.total = 0; //todo vacío
+    crearVacia(c.iterador); //crear la pila
 }
 
 
 template<typename T> 
 void anyadir(coleccion<T>& c, const T& i) {
-    typename coleccion<T>::Nodo* anterior = nullptr;
-    typename coleccion<T>::Nodo* actual = c.primero; //busca posición correcta para mantener orden y verificar si ya estaba
-    while(actual!=nullptr && identificador(actual->dato) < identificador(i)) {
-        anterior = actual;
-        actual = actual -> sig;
-    }
-    bool duplicado = (actual!=nullptr && identificador(actual->dato) == identificador(i));
-    if(!duplicado) {
-        typename coleccion<T>::Nodo* nuevo = new typename coleccion<T>::Nodo; //si no es duplicado creamos el nodo nuevo
-        nuevo->dato = i;
-        if(anterior==nullptr) { //si lista estaba vacía o es menor que el primero
-            nuevo->sig = c.primero;
-            c.primero = nuevo;
-        } else {
-            nuevo->sig = actual;
-            anterior->sig = nuevo;
-        }
+    
+    bool nuevo = false;
+    anyadirRec(c.raiz, i nuevo);
+    if (nuevo){
         c.total++;
     }
 }
@@ -244,26 +311,7 @@ void actualizar(coleccion<T>& c, const T& i) {
  */
 template<typename T> 
 void borrar(string ident, coleccion<T>& c) {
-    typename coleccion<T>::Nodo* anterior = nullptr;
-    typename coleccion<T>::Nodo* actual = c.primero;
-    while (actual!=nullptr && identificador(actual->dato) < ident) {
-        anterior = actual;
-        actual = actual->sig;
-    }
-
-    if(actual!= nullptr && identificador(actual->dato) == ident) {
-        if (anterior==nullptr) { //es el primero de la lista
-            c.primero = actual->sig;
-        } else { //en medio o al final
-            anterior->sig = actual->sig;
-        }
-        if(c.iterador == actual) {
-            c.iterador = actual ->sig; //avanzamos el iterador
-        }
-
-        delete actual;
-        c.total--;
-    }
+    borrarRec(c.raiz, ident, c.total);
 }
 
 /*
@@ -275,7 +323,7 @@ bool esta(string ident, coleccion<T>& c) {
     while(actual!=nullptr) {
         if(ident == identificador(actual->dato)) {
              return true;
-        } else if (ident < identificador(actual -> dato)) {
+        } else if (ident < identificador(actual->dato)) {
             actual = actual->izq;
         } else {
             actual = actual->der;
@@ -314,18 +362,8 @@ bool obtenerITF(string ident, coleccion<T>& c, T& i) {
 template<typename T> //POSTORDEN
 string obsoletos(Fecha f, string separador, coleccion<T>& c) {
     string resultado="";
-    typename coleccion<T>::Nodo* actual= c.primero;
     bool primerElemento = true; //controla donde coloca el separador
-    while(actual!=nullptr) {
-        if(anterior(fecha(actual->dato), f)) {
-            if(!primerElemento) {
-                resultado+=separador;
-            }
-            resultado+=identificador(actual->dato);
-            primerElemento=false;
-        }
-        actual = actual->sig;
-    }
+    obsoletosRec(c.raiz, f, separador, resultado, primerElemento);
     return resultado;
 }
 
@@ -335,28 +373,7 @@ string obsoletos(Fecha f, string separador, coleccion<T>& c) {
  */
 template<typename T> 
 void purgar(Fecha f, coleccion<T>& c) {
-    typename coleccion<T>::Nodo* previo = nullptr;
-    typename coleccion<T>::Nodo* actual = c.primero;
-    while(actual!= nullptr) {
-        if(anterior(fecha(actual->dato), f)) {
-            typename coleccion<T>::Nodo* aBorrar = actual;
-            if(previo==nullptr) {
-                c.primero=actual->sig;
-                actual= c.primero;
-            } else {
-                previo->sig = actual->sig;
-                actual = actual->sig;
-            }
-            if(c.iterador ==aBorrar) {
-                c.iterador = actual;
-            }
-            delete aBorrar;
-            c.total--;
-        } else {
-            previo = actual;
-            actual = actual->sig;
-        }
-    }
+    purgarRec(c.raiz, f, c.total);
 }
 
 /*
@@ -364,16 +381,7 @@ void purgar(Fecha f, coleccion<T>& c) {
  */
 template<typename T> 
 bool existeTema(string t, coleccion<T>& c) {
-    typename coleccion<T>::Nodo* actual = c.primero;
-    bool encontrado = false;
-    while(actual!=nullptr && !encontrado) {
-        if(tema(actual->dato) == t) {
-            encontrado=true;
-        } else {
-            actual = actual -> sig;
-        }
-    }
-    return encontrado;
+    return existeTemaRec(c.raiz, t);
 }
 
 /*
