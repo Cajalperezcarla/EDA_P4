@@ -26,16 +26,26 @@ El programa permite procesar las siguientes instrucciones:
 - `LT`: Listar todos los anuncios almacenados ordenados lexicográficamente por identificador (iterador in-orden). 
 
 ## Estructura del proyecto 
-. 
+.
+
 ├── anuncio.cpp 
+
 ├── anuncio.hpp 
+
 ├── coleccionITF.hpp 
+
 ├── fecha.cpp 
+
 ├── fecha.hpp 
+
 ├── piladinamica.hpp 
+
 ├── practica4.cpp 
+
 ├── entrada.txt 
+
 ├── salida.txt 
+
 └── README.md 
 ## Compilación 
 Compilar en `lab000.unizar.es` (o entorno Linux compatible) con soporte para C++11: ```bash 
