@@ -5,7 +5,10 @@ Carla Genoveva Cajal Pérez (NIP: 875406)
 Eva Qiuxiang Campo Calvo (NIP: 926619)
 */
 
-
+/*
+Se ha utilizado el TAD Fecha y TAD generico Pila 
+proporcionados por el profesorado de la asignatura
+ */
 
 #ifndef COLECCION_HPP
 #define COLECCION_HPP
@@ -30,82 +33,99 @@ template <typename T> void crear (coleccion<T>& c);
  */
 template <typename T> void anyadir(coleccion<T>& c, const T& i);
 
-/*Si en c no hay ningún ítem con identificador igual al de i, devuelve una colección igual a c. En
- caso contrario, devuelve una colección igual a la resultante de sustituir en c el ítem que tenía
- identificador igual al de i, por e
+/*
+ *Si en c hay algun item con identificador igual al de i, 
+ *lo sustituye por i y devuelve true.
+ *En caso contrario, deja c sin cambios y devuelve false
  */
 template <typename T> bool actualizar(coleccion<T>& c, const T& i);
 
-/*Si en c hay algún ítem con identificador igual a ident, devuelve una colección igual a la
- resultante de borrar ese ítem de la colección c. En caso contrario, devuelve una colección
- igual a c
+/*
+ *Si en c hay algún ítem con identificador igual a ident, devuelve una colección igual a la
+ *resultante de borrar ese ítem de la colección c. En caso contrario, devuelve una colección
+ *igual a c
  */
 template <typename T> void borrar(string ident, coleccion<T>& c);
 
-/*Devuelve verdad si y sólo si en c hay algún ítem con identificador igual a ident.
-*/
+/*
+ *Devuelve verdad si y sólo si en c hay algún ítem con identificador igual a ident.
+ */
 template <typename T> bool esta(string ident, coleccion<T>& c);
 
-/*Si en c hay algún ítem con identificador igual a ident, devuelve dicho ítem.
- Parcial: operación no definida si en c no hay ningún ítem con identificador igual a ident.
+/*
+ *Si en c hay algún ítem con identificador igual a ident, lo devuelve en i y retornea true.
+ *Parcial: operación no definida si en c no hay ningún ítem con identificador igual a ident.
  */
 template <typename T> bool obtenerITF(string ident, coleccion<T>& c, T& i);
 
-/*Devuelve la cadena resultante de concatenar los identificadores de todos los ítems que hay en c
- con fecha estrictamente anterior a f, y separados entre sí por la cadena
- separador
+/*
+ *Devuelve la cadena resultante de concatenar los identificadores de todos los ítems que hay en c
+ *con fecha estrictamente anterior a f, y separados entre sí por la cadena
+ *separador
  */
 template <typename T> string obsoletos(Fecha f, string separador, coleccion<T>& c);
 
-/*Devuelve una colección igual a la resultante de eliminar de c todos los ítems con fecha
- estrictamente anterior a f.
+/*
+ *Devuelve una colección igual a la resultante de eliminar de c todos los ítems con fecha
+ *estrictamente anterior a f.
  */
 template <typename T> void purgar(Fecha f, coleccion<T>& c);
 
-/*Devuelve verdad si y sólo si en c hay algún ítem i con tema igual a t.
+/*
+ *Devuelve verdad si y sólo si en c hay algún ítem i con tema igual a t.
  */
 template <typename T> bool existeTema(string t, coleccion<T>& c);
 
- /*Devuelve la cadena resultante de concatenar los identificadores de todos los ítems que hay en c
- con tema igual a t, y separados entre sí por la cadena separador.}
- */
+ /*
+  *Devuelve la cadena resultante de concatenar los identificadores de todos los ítems que hay en c
+  *con tema igual a t, y separados entre sí por la cadena separador.
+  */
 template <typename T> string delTema(string t, string separador, coleccion<T>& c);
 
-/*Devuelve una colección igual a la resultante de eliminar de c todos los ítems i cuyo tema es
- igual a t.
+/*
+ *Devuelve una colección igual a la resultante de eliminar de c todos los ítems i cuyo tema es
+ *igual a t.
  */
 template <typename T> void zanjarTema(string t, coleccion<T>& c);
 
-/*Devuelve verdad si y sólo si c no contiene ningún ítem.}
+/*
+ *Devuelve verdad si y sólo si c no contiene ningún ítem.
  */
 template <typename T> bool esVacia(coleccion<T>& c);
 
-/*Devuelve el número de ítems que hay en la colección c.
-*/
+/*
+ *Devuelve el número de ítems que hay en la colección c.
+ */
 template <typename T> int tamanyo(coleccion<T>& c);
 
 //ITERADOR
 
-/*Inicializa el iterador para recorrer los ítems de la colección c, de forma que el siguiente
- ítem a visitar sea el que tiene el identificador (lexicográficamente) menor (situación de no
- haber visitado ningún ítem.
+/*
+ *Inicializa el iterador para recorrer los ítems de la colección c en
+ *orden lexicografico ascendente por identificador (in-orden), de forma
+ *que el siguinte item a visitar sea el de menor identificador (situación 
+ *de no haber visitado ningún ítem).
  */
 template <typename T> void iniciarIterador(coleccion<T>& c);
 
-/*Devuelve verdad si queda algún ítem por visitar con el iterador de la colección c, devuelve
- falso si ya se ha visitado el último ítem
+/*
+ *Devuelve verdad si queda algún ítem por visitar con el iterador de la colección c, devuelve
+ *falso si ya se ha visitado el último ítem
  */
  template <typename T> bool existeSiguiente(coleccion<T>& c);
 
-/*Devuelve el siguiente ítem a visitar con el iterador de la colección c.
- Parcial: la operación no está definida si no quedan ítems por visitar (no existeSiguiente?(c)).
+/*
+ *Si quedan items por visitar con el iterador, devuelve en i el
+ *siguiente item a visitar y retorna true. En caso contrario, devuelve false.
+ *Parcial: la operación no está definida si no quedan ítems por visitar (no existeSiguiente?(c)).
  */
  template <typename T> bool siguiente(coleccion<T>& c,T& i);
 
-/*Prepara el iterador de la colección c para que se pueda visitar el siguiente ítem, entendiendo
- por siguiente aquel ítem con (lexicográficamente) menor identificador de los todavía no
- visitados.
- Parcial: la operación no está definida si no quedan ítems por visitar (no existeSiguiente?(c)).
+/*
+ *Prepara el iterador de la colección c para que se pueda visitar el siguiente ítem, entendiendo
+ *por siguiente aquel ítem con (lexicográficamente) menor identificador de los todavía no
+ *visitados y devuelve true. En caso contrario, devuelve false.
+ *Parcial: la operación no está definida si no quedan ítems por visitar (no existeSiguiente?(c)).
  */
  template <typename T> bool avanza(coleccion<T>& c);
 
@@ -119,26 +139,58 @@ template <typename T> void iniciarIterador(coleccion<T>& c);
  template <typename T> void liberar(coleccion<T>& c);
 
  //PREDECLARACION DE FUNCIONES AUXILIARES DEL ABB
-template <typename T> typename coleccion<T>::Nodo* buscarNodo(const coleccion<T>& c, const string& ident);
-
+ /*
+ * Devuelve el puntero al nodo de c con identificador ident, o nullptr si no existe.
+ */
+ template <typename T> typename coleccion<T>::Nodo* buscarNodo(const coleccion<T>& c, const string& ident);
+/*
+ * Si en el subarbol no hay ningun item con identificador id, inserta i mateniendo la 
+ *propiedad de ABB y devuelve true. En caso contrario, no modifica el subarbol y devuelve false
+ */
  template <typename T> void anyadirRec(typename coleccion<T>::Nodo*& p, const T& i, const string& id, bool& nuevo);
-
+/*
+ * Elimina el nodo con mayor identificador del subarbol y devuelve su item en maxDato.
+ */
  template <typename T> void borrarMax(typename coleccion<T>::Nodo*& p, T& maxDato);
-
+/*
+ * Elimina el nodo apuntado por p manteniendo la propiedad de ABB y decrementa total
+ */
  template <typename T> void eliminarNodo(typename coleccion<T>::Nodo*& p, int& total);
-
+/*
+ * Si en el subarbol existe un item con identificador igual a ident, elimina su nodo 
+ * manteniendo la estructura de ABB. En caso contrario deja el subarbol sin cambios.
+ */
  template <typename T> void borrarRec(typename coleccion<T>::Nodo*& p, const string& ident, int& total);
 
+ /*
+ * Recorre el subarbol, concatenando los identificadores con fecha anterior a f
+ */
  template <typename T> void obsoletosRec(typename coleccion<T>::Nodo*& p, const Fecha& f, const string& separador, string& resultado, bool& primerElemento);
 
+ /*
+ * Recorre el subarbol y elimina todos los nodos con fecha anterior a f, actualizando total.
+ */
  template <typename T> void purgarRec(typename coleccion<T>::Nodo*& p, const Fecha& f, int& total);
 
+ /*
+ * Devuelve true si y solo si, en el subarbol existe algun item con tema igual a t. 
+ * En caso contrario devuelve false.
+ */
  template <typename T> bool existeTemaRec(typename coleccion<T>::Nodo*& p, const string& t);
 
+ /*
+ * Recorre el subarbol concatenando en resultado los identificadores de los items con tema igual a t
+ */
  template <typename T> void delTemaRec(typename coleccion<T>::Nodo*& p, const string& t, const string& separador, string& resultado, bool& primerElemento);
 
+ /*
+ * Recorre el subarbol y elimina todos los nodos con tema igual a t.
+ */
  template <typename T> void zanjarTemaRec(typename coleccion<T>::Nodo*& p, const string& t, int& total);
 
+ /*
+ * Recorre el subarbol y libera la memoria dinámica utilizada por todos sus nodos, dejando el subarbol vacío.
+ */
  template <typename T> void liberarRec(typename coleccion<T>::Nodo*& p);
 
  //DECLARACION DEL TAD GENERICO coleccion
@@ -165,6 +217,19 @@ struct coleccion{
     friend bool avanza<T>(coleccion<T>& c);
     // Función auxiliar para liberar la memoria
     friend void liberar<T>(coleccion<T>& c);
+    
+
+    private: //declaracion de la representacion interna del tipo 
+        struct Nodo{
+            T dato; //item almacenado en el nodo
+            Nodo* izq; //puntero al hijo izquierdo del nodo
+            Nodo* der; //puntero al hijo derecho del nodo
+        };
+        Nodo* raiz; // puntero a la raiz del ABB
+        int total; // total de elementos     
+        Pila<Nodo*> iterador; // pila dinamica de punteros a nodos para el recorrido  
+
+
     //OPERACIONES AUXILIARES DEL ABB
     friend typename coleccion<T>::Nodo* buscarNodo<T>(const coleccion<T>& c, const string& ident);
     friend void anyadirRec<T>(typename coleccion<T>::Nodo*& p, const T& i, const string& id, bool& nuevo);
@@ -177,16 +242,6 @@ struct coleccion{
     friend void delTemaRec<T>(typename coleccion<T>::Nodo*& p, const string& t, const string& separador, string& resultado, bool& primerElemento);
     friend void zanjarTemaRec<T>(typename coleccion<T>::Nodo*& p, const string& t, int& total);
     friend void liberarRec<T>(typename coleccion<T>::Nodo*& p);
-
-    private: //declaracion de la representacion interna del tipo 
-        struct Nodo{
-            T dato;
-            Nodo* izq;
-            Nodo* der;
-        };
-        Nodo* raiz; // raíz del árbol
-        int total; // total de elementos     
-        Pila<Nodo*> iterador; // para poder usar el iterador 
 };
 
 //FUNCIONES RECURSIVAS AUXILIARES DEL ABB
@@ -291,7 +346,7 @@ template <typename T>
 void obsoletosRec(typename coleccion<T>::Nodo*& p, const Fecha& f, const string& separador, string& resultado, bool& primerElemento){
     if(p!=nullptr){ //post orden -> de izq a dcha y a la raiz
         obsoletosRec<T>(p->izq, f, separador, resultado, primerElemento);
-        obsoletosRec(p->der, f, separador, resultado, primerElemento);
+        obsoletosRec<T>(p->der, f, separador, resultado, primerElemento);
         if(anterior(fecha(p->dato),f)){//si la fecha del dato es anterior a la fecha
             if(!primerElemento){
                 resultado += separador;
@@ -457,7 +512,7 @@ template<typename T> //POSTORDEN
 string obsoletos(Fecha f, string separador, coleccion<T>& c) {
     string resultado="";
     bool primerElemento = true; //controla donde coloca el separador
-    obsoletosRec(c.raiz, f, separador, resultado, primerElemento);
+    obsoletosRec<T>(c.raiz, f, separador, resultado, primerElemento);
     return resultado;
 }
 
@@ -467,7 +522,7 @@ string obsoletos(Fecha f, string separador, coleccion<T>& c) {
  */
 template<typename T> 
 void purgar(Fecha f, coleccion<T>& c) {
-    purgarRec(c.raiz, f, c.total);
+    purgarRec<T>(c.raiz, f, c.total);
 }
 
 /*
@@ -475,7 +530,7 @@ void purgar(Fecha f, coleccion<T>& c) {
  */
 template<typename T> 
 bool existeTema(string t, coleccion<T>& c) {
-    return existeTemaRec(c.raiz, t);
+    return existeTemaRec<T>(c.raiz, t);
 }
 
 /*
@@ -486,7 +541,7 @@ template<typename T>
 string delTema(string t, string separador, coleccion<T>& c) {
     string resultado = "";
     bool primerElemento = true;
-    delTemaRec(c.raiz, t, separador, resultado, primerElemento);
+    delTemaRec<T>(c.raiz, t, separador, resultado, primerElemento);
     return resultado;
 }
 
@@ -496,7 +551,7 @@ string delTema(string t, string separador, coleccion<T>& c) {
  */
 template<typename T> 
 void zanjarTema(string t, coleccion<T>& c) {
-    zanjarTemaRec(c.raiz, t, c.total);
+    zanjarTemaRec<T>(c.raiz, t, c.total);
 }
 
 /*
@@ -590,7 +645,7 @@ bool avanza(coleccion<T>& c) {
  */
 template <typename T>
 void liberar(coleccion<T>& c) {
-    liberarRec(c.raiz);
+    liberarRec<T>(c.raiz);
     liberar(c.iterador);
     c.total = 0;
 }
