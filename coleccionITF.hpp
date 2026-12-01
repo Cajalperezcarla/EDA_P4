@@ -34,7 +34,7 @@ template <typename T> void anyadir(coleccion<T>& c, const T& i);
  caso contrario, devuelve una colección igual a la resultante de sustituir en c el ítem que tenía
  identificador igual al de i, por e
  */
-template <typename T> void actualizar(coleccion<T>& c, const T& i);
+template <typename T> bool actualizar(coleccion<T>& c, const T& i);
 
 /*Si en c hay algún ítem con identificador igual a ident, devuelve una colección igual a la
  resultante de borrar ese ítem de la colección c. En caso contrario, devuelve una colección
@@ -118,13 +118,28 @@ template <typename T> void iniciarIterador(coleccion<T>& c);
  */
  template <typename T> void liberar(coleccion<T>& c);
 
-//Nodo del arbol binario de busqueda
-template <typename T>
-struct Nodo{
-    T dato;
-    Nodo<T>* izq;
-    Nodo<T>* der;
-};
+ //PREDECLARACION DE FUNCIONES AUXILIARES DEL ABB
+template <typename T> typename coleccion<T>::Nodo* buscarNodo(const coleccion<T>& c, const string& ident);
+
+ template <typename T> void anyadirRec(typename coleccion<T>::Nodo*& p, const T& i, const string& id, bool& nuevo);
+
+ template <typename T> void borrarMax(typename coleccion<T>::Nodo*& p, T& maxDato);
+
+ template <typename T> void eliminarNodo(typename coleccion<T>::Nodo*& p, int& total);
+
+ template <typename T> void borrarRec(typename coleccion<T>::Nodo*& p, const string& ident, int& total);
+
+ template <typename T> void obsoletosRec(typename coleccion<T>::Nodo*& p, const Fecha& f, const string& separador, string& resultado, bool& primerElemento);
+
+ template <typename T> void purgarRec(typename coleccion<T>::Nodo*& p, const Fecha& f, int& total);
+
+ template <typename T> bool existeTemaRec(typename coleccion<T>::Nodo*& p, const string& t);
+
+ template <typename T> void delTemaRec(typename coleccion<T>::Nodo*& p, const string& t, const string& separador, string& resultado, bool& primerElemento);
+
+ template <typename T> void zanjarTemaRec(typename coleccion<T>::Nodo*& p, const string& t, int& total);
+
+ template <typename T> void liberarRec(typename coleccion<T>::Nodo*& p);
 
  //DECLARACION DEL TAD GENERICO coleccion
  
@@ -132,7 +147,7 @@ template<typename T>
 struct coleccion{
     friend void crear<T> (coleccion<T>& c);
     friend void anyadir<T>(coleccion<T>& c, const T& i);
-    friend void actualizar<T>(coleccion<T>& c, const T& i);
+    friend bool actualizar<T>(coleccion<T>& c, const T& i);
     friend void borrar<T>(string ident, coleccion<T>& c);
     friend bool esta<T>(string ident, coleccion<T>& c);
     friend bool obtenerITF<T>(string ident, coleccion<T>& c, T& i);
@@ -150,40 +165,79 @@ struct coleccion{
     friend bool avanza<T>(coleccion<T>& c);
     // Función auxiliar para liberar la memoria
     friend void liberar<T>(coleccion<T>& c);
+    //OPERACIONES AUXILIARES DEL ABB
+    friend typename coleccion<T>::Nodo* buscarNodo<T>(const coleccion<T>& c, const string& ident);
+    friend void anyadirRec<T>(typename coleccion<T>::Nodo*& p, const T& i, const string& id, bool& nuevo);
+    friend void borrarMax<T>(typename coleccion<T>::Nodo*& p, T& maxDato);
+    friend void eliminarNodo<T>(typename coleccion<T>::Nodo*& p, int& total);
+    friend void borrarRec<T>(typename coleccion<T>::Nodo*& p, const string& ident, int& total);
+    friend void obsoletosRec<T>(typename coleccion<T>::Nodo*& p, const Fecha& f, const string& separador, string& resultado, bool& primerElemento);
+    friend void purgarRec<T>(typename coleccion<T>::Nodo*& p, const Fecha& f, int& total);
+    friend bool existeTemaRec<T>(typename coleccion<T>::Nodo*& p, const string& t);
+    friend void delTemaRec<T>(typename coleccion<T>::Nodo*& p, const string& t, const string& separador, string& resultado, bool& primerElemento);
+    friend void zanjarTemaRec<T>(typename coleccion<T>::Nodo*& p, const string& t, int& total);
+    friend void liberarRec<T>(typename coleccion<T>::Nodo*& p);
+
     private: //declaracion de la representacion interna del tipo 
-        Nodo<T>* raiz; // raíz del árbol
+        struct Nodo{
+            T dato;
+            Nodo* izq;
+            Nodo* der;
+        };
+        Nodo* raiz; // raíz del árbol
         int total; // total de elementos     
-        Pila<Nodo<T>*> iterador; // para poder usar el iterador 
+        Pila<Nodo*> iterador; // para poder usar el iterador 
 };
 
 //FUNCIONES RECURSIVAS AUXILIARES DEL ABB
+/*
+ * Busca un nodo en el árbol con el identificador dado.
+ */
+template<typename T>
+typename coleccion<T>::Nodo* buscarNodo(const coleccion<T>& c, const string& ident) {
+    typename coleccion<T>::Nodo* actual = c.raiz;
+    while(actual != nullptr && identificador(actual->dato) != ident) {
+        if(ident < identificador(actual->dato)) {
+            actual = actual->izq;
+        } else {
+            actual = actual->der;
+        }
+    }
+    return actual;
+}
 
-/*Si en c no hay ningún ítem con identificador igual al de i, devuelve una colección igual a la
- resultante de añadir el ítem i a la colección c. En caso contrario, devuelve una colección
- igual a c
+/*Si el subarbol con raiz p no hay ningun identificador 
+ *igual al de i, lo inserta manteniendo la propiedad de 
+ *ABB y devuleve true, en caso contrario no modifica el 
+ *subarbol y devuelve false
  */
 template<typename T> 
-void anyadirRec(Nodo<T>*& p,const  T &i, bool &nuevo) {
+void anyadirRec(typename coleccion<T>::Nodo*& p,const  T &i,const string& id, bool &nuevo) {
     if (p == nullptr) {
-        p = new Nodo<T>;
+        p = new typename coleccion<T>::Nodo;
         p->dato = i;
         p->izq = nullptr;
         p->der = nullptr;
         nuevo=true;
-    } else if( identificador(i) < identificador(p->dato)) {
-        anyadirRec<T>(p->izq, i, nuevo);
-    } else if (identificador(i) > identificador(p->dato)) {
-        anyadirRec<T>(p->der, i, nuevo);
+    } else if( id < identificador(p->dato)) {
+        anyadirRec<T>(p->izq, i, id, nuevo);
+    } else if (id > identificador(p->dato)) {
+        anyadirRec<T>(p->der, i, id, nuevo);
     } else {
         nuevo=false;
     }
 }
 
+/*
+ *Precondicion: el subarbol tiene la raiz no vacia
+ *Elimina el nodo con el identificador maximo del subárbol 
+ *que apunta p, ademas devuelve su maxDato.
+ */
 template <typename T>
-void borrarMax(Nodo<T>*& p, T& maxDato){
+void borrarMax(typename coleccion<T>::Nodo*& p, T& maxDato){
     if(p->der == nullptr){
         maxDato = p->dato;
-        Nodo<T>* aux = p;
+        typename coleccion<T>::Nodo* aux = p;
         p = p->izq;
         delete aux;
     }else{
@@ -191,14 +245,18 @@ void borrarMax(Nodo<T>*& p, T& maxDato){
     }
 }
 
+/*
+Precondición: p!=nullptr.
+ *Elimina el nodo apuntado por p del ABB manteniendo la propiedad de orden (reemplazándolo por su hijo derecho, su hijo izquierdo o el máximo de subárbol izquierdo) y decrementa total en 1.
+*/
 template<typename T>
-void eliminarNodo(Nodo<T>*& p, int& total){
+void eliminarNodo(typename coleccion<T>::Nodo*& p, int& total){
     if(p->izq == nullptr){
-        Nodo<T>* aux = p;
+        typename coleccion<T>::Nodo* aux = p;
         p = p->der;
         delete aux;
     }else if(p->der == nullptr){
-        Nodo<T>* aux = p;
+        typename coleccion<T>::Nodo* aux = p;
         p = p->izq;
         delete aux;
     }else{
@@ -208,23 +266,31 @@ void eliminarNodo(Nodo<T>*& p, int& total){
     total--;
 }
 
+/*
+ *Si en el subarbol existe un item con identificador igual a ident, 
+ *elimina su nodo manteniendo la estructura de ABB. 
+ *En caso contrario deja el subarbol sin cambios.
+*/
 template<typename T>
-void borrarRec(Nodo<T>*& p, const string& ident, int& total){
+void borrarRec(typename coleccion<T>::Nodo*& p, const string& ident, int& total){
     if(p != nullptr){
         if(ident < identificador(p->dato)){
-            borrarRec(p->izq, ident, total);
+            borrarRec<T>(p->izq, ident, total);
         }else if(ident > identificador(p->dato)){
-            borrarRec(p->der,ident, total);
+            borrarRec<T>(p->der,ident, total);
         }else{
-            eliminarNodo(p,total);
+            eliminarNodo<T>(p,total);
         }
     }
 }
 
+/*
+ *Recorre en post-orden el subarbol con raiz p, concatenando el resultado de los identificadores de los ítems cuya fecha es estrictamente anterior a f, separados por la cadena separador. Actualiza primerElemento.
+*/
 template <typename T>
-void obsoletosRec(Nodo<T>*& p, const Fecha& f, const string& separador, string& resultado, bool& primerElemento){
+void obsoletosRec(typename coleccion<T>::Nodo*& p, const Fecha& f, const string& separador, string& resultado, bool& primerElemento){
     if(p!=nullptr){ //post orden -> de izq a dcha y a la raiz
-        obsoletosRec(p->izq, f, separador, resultado, primerElemento);
+        obsoletosRec<T>(p->izq, f, separador, resultado, primerElemento);
         obsoletosRec(p->der, f, separador, resultado, primerElemento);
         if(anterior(fecha(p->dato),f)){//si la fecha del dato es anterior a la fecha
             if(!primerElemento){
@@ -236,32 +302,38 @@ void obsoletosRec(Nodo<T>*& p, const Fecha& f, const string& separador, string& 
 
     }
 }
-
+/*
+Recorre el subárbol con raíz p en post-orden y elimina todos los nodos cuya fecha es estrictamente anterior a f, manteniendo la propiedad de ABB y actualizando total.
+*/
 template <typename T> 
-void purgarRec(Nodo<T>*& p, const Fecha& f, int& total){
+void purgarRec(typename coleccion<T>::Nodo*& p, const Fecha& f, int& total){
     if(p != nullptr){
-        purgarRec(p->izq, f, total);
-        purgarRec(p->der, f, total);
+        purgarRec<T>(p->izq, f, total);
+        purgarRec<T>(p->der, f, total);
         if(anterior(fecha(p->dato), f)){
-            eliminarNodo(p,total);
+            eliminarNodo<T>(p,total);
         }
 
     }
 }
-
+/*
+Devuelve verdad si y sólo si en el subárbol con raíz p existe algún ítem cuyo tema es igual a t.
+*/
 template <typename T>
-bool existeTemaRec(Nodo<T>*& p, const string& t){
+bool existeTemaRec(typename coleccion<T>::Nodo*& p, const string& t){
     if(p == nullptr){
         return false;
     } else if (tema(p->dato) == t){
         return true;
     } else {
-        return(existeTemaRec(p->izq, t) || existeTemaRec(p->der, t));
+        return(existeTemaRec<T>(p->izq, t) || existeTemaRec<T>(p->der, t));
     }
 }
-
+/*
+Recorre el subárbol con raíz p en pre-orden y concatena en resultado los identificadores de los ítems cuyo tema es igual a t, separados por la cadena separador. Actualiza primerElemento.
+*/
 template <typename T>
-void delTemaRec(Nodo<T>*& p, const string& t, const string& separador, string& resultado, bool& primerElemento){
+void delTemaRec(typename coleccion<T>::Nodo*& p, const string& t, const string& separador, string& resultado, bool& primerElemento){
     if(p != nullptr){ //preorden
         if(tema(p->dato) == t){
             if(!primerElemento){
@@ -270,27 +342,31 @@ void delTemaRec(Nodo<T>*& p, const string& t, const string& separador, string& r
             resultado += identificador(p->dato);
             primerElemento = false;
         }
-        delTemaRec(p->izq, t, separador, resultado, primerElemento);
-        delTemaRec(p->der, t, separador, resultado, primerElemento);
+        delTemaRec<T>(p->izq, t, separador, resultado, primerElemento);
+        delTemaRec<T>(p->der, t, separador, resultado, primerElemento);
     }
 }
-
+/*
+Recorre el subárbol con raíz p en post-orden y elimina todos los nodos cuyo tema es igual a t, manteniendo la propiedad de ABB y actualizando total.
+*/
 template <typename T>
-void zanjarTemaRec(Nodo<T>*& p, const string& t, int& total){
+void zanjarTemaRec(typename coleccion<T>::Nodo*& p, const string& t, int& total){
     if(p != nullptr){
-        zanjarTemaRec(p->izq, t, total);
-        zanjarTemaRec(p->der, t, total);
+        zanjarTemaRec<T>(p->izq, t, total);
+        zanjarTemaRec<T>    (p->der, t, total);
         if(tema(p->dato) == t){
-            eliminarNodo(p, total);
+            eliminarNodo<T>(p, total);
         }
     }
 }
-
+/*
+Libera en post-orden toda la memoria dinámica ocupada por los nodos del subárbol con raíz p y deja p apuntando a nullptr.
+*/
 template <typename T>
-void liberarRec(Nodo<T>*& p){
+void liberarRec(typename coleccion<T>::Nodo*& p){
     if( p != nullptr){
-        liberarRec(p->izq);
-        liberarRec(p->der);
+        liberarRec<T>(p->izq);
+        liberarRec<T>(p->der);
         delete p;
         p = nullptr;
     }
@@ -310,34 +386,32 @@ void crear(coleccion<T>& c) {
     crearVacia(c.iterador); //crear la pila
 }
 
-
+/*
+Si en c no hay ningún ítem con identificador igual al de i, añade el ítem i a la colección c. En caso contrario, deja la colección c igual.
+*/
 template<typename T> 
 void anyadir(coleccion<T>& c, const T& i) {
-    
     bool nuevo = false;
-    anyadirRec(c.raiz, i, nuevo);
+    const string id = identificador(i);
+    anyadirRec<T>(c.raiz, i, id, nuevo);
     if (nuevo){
         c.total++;
     }
 }
-
-/*Si en c no hay ningún ítem con identificador igual al de i, devuelve una colección igual a c. En
- caso contrario, devuelve una colección igual a la resultante de sustituir en c el ítem que tenía
- identificador igual al de i, por e
- */
-template<typename T> //MODIFICADA
-void actualizar(coleccion<T>& c, const T& i) {
-    Nodo<T>* actual = c.raiz;
-    bool encontrado = false;
-    while(actual!=nullptr && !encontrado) {
-        if(identificador(i) == identificador(actual->dato)) {
-            actual->dato = i;
-            encontrado = true;
-        } else if (identificador(i) < identificador(actual->dato)) {
-            actual = actual->izq;
-        } else {
-            actual = actual->der;
-        }
+ 
+/*
+ Si en c existe un ítem con el mismo identificador que i,
+ lo sustituye por i y devuelve true.
+ Si no existe, deja la colección igual y devuelve false.
+*/
+template<typename T>
+bool actualizar(coleccion<T>& c, const T& i) {
+    typename coleccion<T>::Nodo* actual = buscarNodo(c, identificador(i));
+    if (actual != nullptr){
+        actual->dato = i;
+        return true;
+    } else {
+        return false;
     }
 }
 
@@ -348,7 +422,7 @@ void actualizar(coleccion<T>& c, const T& i) {
  */
 template<typename T> 
 void borrar(string ident, coleccion<T>& c) {
-    borrarRec(c.raiz, ident, c.total);
+    borrarRec<T>(c.raiz, ident, c.total);
 }
 
 /*
@@ -356,17 +430,8 @@ Devuelve verdad si y sólo si en c hay algún ítem con identificador igual a id
 */
 template<typename T> //MODIFICADA
 bool esta(string ident, coleccion<T>& c) {
-    Nodo<T>* actual = c.raiz;
-    while(actual!=nullptr) {
-        if(ident == identificador(actual->dato)) {
-             return true;
-        } else if (ident < identificador(actual->dato)) {
-            actual = actual->izq;
-        } else {
-            actual = actual->der;
-        }
-    }
-    return false;
+    bool existe = (buscarNodo<T>(c, ident) != nullptr);
+    return existe;
 }
 
 /*
@@ -375,20 +440,12 @@ Si en c hay algún ítem con identificador igual a ident, devuelve dicho ítem.
  */
 template<typename T> 
 bool obtenerITF(string ident, coleccion<T>& c, T& i) {
-    Nodo<T>* actual = c.raiz;
-    while(actual!=nullptr && identificador(actual->dato)!=ident) {
-        if(ident < identificador(actual->dato)) {
-             actual = actual->izq;
-        } else {
-            actual = actual->der;
-        }
+    typename coleccion<T>::Nodo* actual = buscarNodo(c, ident);
+    if (actual != nullptr){
+        i = actual->dato;
+        return true;
     }
-    if (actual != nullptr) { 
-        i = actual->dato; 
-        return true; // elemento existe en c 
-    } else { 
-        return false; // elemento no existe en c 
-    }
+    return false;
 }
 
 /*
@@ -466,7 +523,7 @@ Inicializa el iterador para recorrer los ítems de la colección c, de forma que
 template<typename T> 
 void iniciarIterador(coleccion<T>& c) {
     liberar(c.iterador);
-    Nodo<T>* aux = c.raiz;
+    typename coleccion<T>::Nodo* aux = c.raiz;
     while(aux != nullptr){
         apilar(c.iterador, aux);
         aux = aux->izq;
@@ -490,7 +547,7 @@ template<typename T>
 bool siguiente(coleccion<T>& c, T& i) {
     bool exito = false;
     if (existeSiguiente(c)) {
-        Nodo<T>* aux = nullptr;
+        typename coleccion<T>::Nodo* aux = nullptr;
         bool error;
         cima(c.iterador, aux, error);
         if(!error){
@@ -511,7 +568,7 @@ template<typename T>
 bool avanza(coleccion<T>& c) {
     bool exito = false;
     if (existeSiguiente(c)) {
-        Nodo<T>* aux = nullptr;
+        typename coleccion<T>::Nodo* aux = nullptr;
         bool error;
         cima(c.iterador, aux, error);
         desapilar(c.iterador);

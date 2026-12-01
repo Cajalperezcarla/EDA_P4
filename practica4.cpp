@@ -150,11 +150,12 @@ void escribirIdentificadores(ofstream& salida, const string& identificadores) {
 // Añade un anuncio a la colección
 void procesarA(ifstream& entrada, ofstream& salida, coleccion<Anuncio>& c) {
     Anuncio a;
-    leerAnuncio(entrada, a); // Siempre va a poder leer el anuncio
-    string identificador = suIdentificador(a);
-    bool anuncioRepetido = esta(identificador, c); // Ya hay un anuncio con ese identificador en c
-    if (!anuncioRepetido) {
-        anyadir(c, a);
+    leerAnuncio(entrada, a);
+
+    int tamAntes = tamanyo(c);
+    anyadir(c, a);
+
+    if (tamanyo(c) > tamAntes) {
         salida << "INTRODUCIDO: ";
     } else {
         salida << "NO INTRODUCIDO: ";
@@ -165,21 +166,16 @@ void procesarA(ifstream& entrada, ofstream& salida, coleccion<Anuncio>& c) {
 // Cambia un anuncio de la colección
 void procesarC(ifstream& entrada, ofstream& salida, coleccion<Anuncio>& c) {
     Anuncio a;
-    leerAnuncio(entrada, a); // Siempre va a poder leer el anuncio
-    string identificador = suIdentificador(a);
-    bool anuncioExistente = esta(identificador, c);
-    
-    if (anuncioExistente){
-        //escribe linea fich salida de anuncio cambiado
-        actualizar(c,a);
-        salida << "CAMBIADO: ";
-        escribirAnuncio(salida,a);
-    }else{
-        //escribe linea fich salida de anuncio no cambiado
-        salida << "NO CAMBIADO: ";
-        salida << identificador << endl;
-    }
+    leerAnuncio(entrada, a);
 
+    if (actualizar(c, a)) {
+        salida << "CAMBIADO: ";
+        escribirAnuncio(salida, a);
+    }
+    else {
+        salida << "NO CAMBIADO: ";
+        salida << suIdentificador(a) << endl;
+    }
 }
 
 // Obtiene la información de un anuncio de la colección
